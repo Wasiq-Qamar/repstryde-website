@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RepStryde Public Website
 
-## Getting Started
+Next.js landing page for the RepStryde fitness platform — connecting athletes, trainers, and nutritionists.
 
-First, run the development server:
+## Quick Start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev             # Start dev server
+npm run build           # Build for production
+npm run start            # Start production server
+npm run lint             # Run ESLint
+npm run format           # Format with Prettier
+npm run type-check       # Check TypeScript
+npm test                 # Run Jest tests
+npm run test:coverage    # Coverage report
+npm run test:e2e         # Playwright E2E tests
+```
 
-## Learn More
+## Pages
 
-To learn more about Next.js, take a look at the following resources:
+The homepage is a single page with anchor-linked sections; the rest are standalone routes.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `/` — Home (`#product`, `#how-it-works`, `#why-us`, `#about` sections)
+- `/contact` — Contact form
+- `/download` — App download / waitlist (Coming Soon)
+- `/faq` — Frequently asked questions
+- `/terms` — Terms of Service
+- `/privacy` — Privacy Policy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Stack
 
-## Deploy on Vercel
+Next.js 16 (App Router) · TypeScript (strict) · Tailwind CSS v4 · Framer Motion · Zod · Resend · AWS Amplify
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `components/home/` — homepage sections (Hero, Features, HowItWorks, WhyUs, etc.), composed by `components/home/Home.tsx`
+- `components/icons/` — one-off icons not available in `lucide-react` (e.g. WhatsApp)
+- `components/` — shared layout pieces (Header, Footer, PageHero, LegalDoc, Reveal) and page-specific client components (ContactPageClient, DownloadPageClient, FAQPageClient)
+- `lib/` — constants, types, and the FAQ dataset
+- `docs/` — source markdown for the Terms of Service and Privacy Policy, rendered by `/terms` and `/privacy`
+
+## Environment variables
+
+Copy `.env.local.example` to `.env.local` and fill in:
+
+- `NEXT_PUBLIC_SITE_URL` — canonical site URL, used for metadata and the sitemap
+- `RESEND_API_KEY` — [Resend](https://resend.com) API key used by `/api/contact` to email submissions. The sending domain (`repstryde.com`) must be verified in the Resend dashboard. If unset, the route logs the submission to the server console instead of emailing it, and still returns success.
+
+## API Routes
+
+- `/api/contact` — validates the submission and emails it via Resend to the address in `CONTACT_FORM_DESTINATION_EMAIL` (`lib/constants.ts`), with `replyTo` set to the submitter's email.
+- `/api/subscribe` — validates the email and returns a mock success; not yet wired to a real mailing list provider.
+- `/api/faq` — returns the FAQ dataset as JSON for external consumers; the `/faq` page itself reads the dataset directly rather than calling this endpoint.
+
+## Deployment
+
+Push to `main` — AWS Amplify auto-deploys per `amplify.yml`. Set `RESEND_API_KEY` and `NEXT_PUBLIC_SITE_URL` as environment variables in the Amplify console (they aren't committed to the repo).

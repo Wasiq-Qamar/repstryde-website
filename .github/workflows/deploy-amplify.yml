@@ -1,0 +1,26 @@
+name: Deploy to Amplify
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # Amplify Hosting auto-deploys on push to main via its GitHub integration.
+      # This job exists to fail fast in CI if the build breaks before Amplify picks it up.
